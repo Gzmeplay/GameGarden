@@ -19,8 +19,6 @@ header {
   font-size: 22px;
   font-weight: bold;
   box-shadow: 0 2px 10px rgba(0,0,0,0.4);
-  position: sticky;
-  top: 0;
 }
 
 #gameList {
@@ -102,11 +100,7 @@ header {
 </div>
 
 <script>
-const JSON_URL =
-"https://raw.githubusercontent.com/Gzmeplay/Unblocked-Games-CDN/refs/heads/main/games.json";
-
-const GITHUB_PAGES_BASE =
-"https://swarmintelli.github.io/Unblocked-Games-CDN";
+const JSON_URL = "https://raw.githubusercontent.com/YOURUSERNAME/REPO/main/games.json";
 
 const gameListDiv = document.getElementById("gameList");
 const homePage = document.getElementById("homePage");
@@ -122,13 +116,11 @@ async function loadGames() {
     loading.style.display = "none";
 
     games.forEach(game => {
-      if (!game.iframe) return;
-
       const card = document.createElement("div");
       card.className = "gameCard";
 
       const img = document.createElement("img");
-      img.src = game.game_image_icon || "";
+      img.src = game.image;
       img.alt = game.name;
 
       const title = document.createElement("div");
@@ -138,40 +130,22 @@ async function loadGames() {
       card.appendChild(img);
       card.appendChild(title);
 
-      card.onclick = () => openGame(game.name, game.iframe);
+      card.onclick = () => openGame(game.name, game.embed);
 
       gameListDiv.appendChild(card);
     });
 
   } catch (e) {
     loading.textContent = "Failed to load games.";
+    console.error(e);
   }
 }
 
-function openGame(name, iframeUrl) {
-  let finalUrl = iframeUrl;
-
-  // Convert relative paths into GitHub Pages links
-  if (!iframeUrl.startsWith("http")) {
-    if (!iframeUrl.startsWith("/")) iframeUrl = "/" + iframeUrl;
-    finalUrl = GITHUB_PAGES_BASE + iframeUrl;
-  }
-
+function openGame(name, url) {
+  headerTitle.textContent = name;
   homePage.style.display = "none";
   playerPage.style.display = "block";
-  headerTitle.textContent = name;
-  playerFrame.src = finalUrl;
-
-  // If iframe fails, open new tab
-  setTimeout(() => {
-    try {
-      if (!playerFrame.contentWindow.location.href) {
-        window.open(finalUrl, "_blank");
-      }
-    } catch {
-      window.open(finalUrl, "_blank");
-    }
-  }, 2000);
+  playerFrame.src = url;
 }
 
 document.getElementById("backBtn").onclick = () => {
